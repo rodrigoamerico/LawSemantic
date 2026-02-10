@@ -1,0 +1,148 @@
+import express from 'express';
+import * as dotenv from 'dotenv';
+import * as fs from 'fs';
+import * as path from 'path';
+import { createEmbedding, cosineSimilarity } from './services/embeddingService';
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3333;
+
+app.use(express.json());
+app.use(express.static('public'));
+
+interface FileMetadata {
+  id: string;
+  name: string;
+  path: string;
+  webUrl: string;
+  content: string;
+  embedding: number[];
+  category: string;
+}
+
+interface SearchResult {
+  id: string;
+  name: string;
+  webUrl: string;
+  similarity: number;
+  category: string;
+}
+
+// Cache dos vetores em memória
+let vectorCache: FileMetadata[] | null = null;
+let lastLoadTime: number = 0;
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutos
+
+function loadVectors(): FileMetadata[] {
+  const vectorStorePath = process.env.VECTOR_STORE_PATH!;
+  
+  if (!fs.existsSync(vectorStorePath)) {
+    throw new Error('Base de vetores não encontrada. Execute o ingest primeiro.');
+  }
+
+  const now = Date.now();
+  
+  // Usa cache se ainda válido
+  if (vectorCache && (now - lastLoadTime) < CACHE_TTL) {
+    return vectorCache;
+  }
+
+  console.log('📥 Carregando vetores do disco...');
+  
+  try {
+    const content = fs.readFileSync(vectorStorePath, 'utf-8');
+    vectorCache = JSON.parse(content);
+    lastLoadTime = now;
+    console.log(`✅ ${vectorCache!.length} vetores carregados`);
+    return vectorCache!;
+  } catch (error: any) {
+    console.error('❌ Erro ao carregar vetores:', error.message);
+    
+    // Tenta carregar em streaming se JSON.parse falhar
+    console.log('⚠️ Tentando carregar arquivo grande em modo streaming...');
+    throw new Error('Arquivo de vetores muito grande ou corrompido. Reexecute o ingest.');
+  }
+}
+
+// Endpoint de busca semântica
+app.post('/api/search', async (req, res) => {
+  try {
+    const { query, category, page = 1, pageSize = 10 } = req.body;
+
+    if (!query || query.trim().length === 0) {
+      return res.status(400).json({ error: 'Query é obrigatória' });
+    }
+
+    let fileData: FileMetadata[];
+    
+    try {
+      fileData = loadVectors();
+    } catch (error: any) {
+      return res.status(500).json({ error: error.message });
+    }
+    
+    // Filtra por categoria se especificada
+    let filteredData = fileData;
+    if (category && category !== 'Todos') {
+      filteredData = fileData.filter(f => f.category === category);
+    }
+
+    // Cria embedding da query
+    const queryEmbedding = await createEmbedding(query);
+
+    // Calcula similaridades
+    const results: SearchResult[] = filteredData
+      .map(file => ({
+        id: file.id,
+        name: file.name,
+        webUrl: file.webUrl,
+        similarity: cosineSimilarity(queryEmbedding, file.embedding),
+        category: file.category
+      }))
+      .filter(r => r.similarity > 0.3) // Threshold mínimo
+      .sort((a, b) => b.similarity - a.similarity);
+
+    // Paginação
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    const paginatedResults = results.slice(startIndex, endIndex);
+
+    res.json({
+      results: paginatedResults,
+      total: results.length,
+      page,
+      pageSize,
+      totalPages: Math.ceil(results.length / pageSize)
+    });
+  } catch (error) {
+    console.error('Erro na busca:', error);
+    res.status(500).json({ error: 'Erro ao realizar busca' });
+  }
+});
+
+// Endpoint para obter categorias disponíveis
+app.get('/api/categories', (req, res) => {
+  try {
+    let fileData: FileMetadata[];
+    
+    try {
+      fileData = loadVectors();
+    } catch (error: any) {
+      return res.json({ categories: ['Todos'] });
+    }
+
+    const categories = [...new Set(fileData.map(f => f.category))];
+    
+    res.json({ categories: ['Todos', ...categories] });
+  } catch (error) {
+    console.error('Erro ao obter categorias:', error);
+    res.status(500).json({ error: 'Erro ao obter categorias' });
+  }
+});
+
+app.listen(PORT,'0.0.0.0', () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
+  console.log(`Acesse: http://localhost:${PORT}`);
+});

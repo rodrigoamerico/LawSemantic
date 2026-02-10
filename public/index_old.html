@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busca Semântica - Câmara Sorocaba</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%);
+            pointer-events: none;
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .search-box {
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 300px;
+            padding: 18px 24px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: rgba(255, 255, 255, 0.8);
+            background: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        select {
+            padding: 18px 24px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        select:hover {
+            background: white;
+        }
+
+        button {
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            padding: 30px;
+            border-radius: 20px;
+            animation: fadeIn 0.6s ease-out 0.4s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-item {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            animation: resultSlide 0.5s ease-out both;
+        }
+
+        @keyframes resultSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .result-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 0;
+        }
+
+        .result-file {
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-right: 3px solid rgba(102, 126, 234, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-file-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .result-file-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 16px;
+            background: white;
+            border-radius: 8px;
+            width: fit-content;
+        }
+
+        .result-file-link:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .result-category {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(102, 126, 234, 0.15);
+            color: #667eea;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+            width: fit-content;
+        }
+
+        .result-texts {
+            padding: 25px;
+            background: white;
+        }
+
+        .text-chunk {
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            line-height: 1.6;
+            color: #2d3748;
+        }
+
+        .text-chunk:last-child {
+            margin-bottom: 0;
+        }
+
+        .text-chunk mark {
+            background: #fef08a;
+            color: #713f12;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .similarity-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            padding: 12px 24px;
+        }
+
+        .page-info {
+            color: white;
+            font-weight: 500;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .error {
+            background: rgba(220, 38, 38, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @media (max-width: 768px) {
+            .result-row {
+                grid-template-columns: 1fr;
+            }
+
+            .result-file {
+                border-right: none;
+                border-bottom: 3px solid rgba(102, 126, 234, 0.2);
+            }
+
+            .search-controls {
+                flex-direction: column;
+            }
+
+            input[type="text"] {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header glass">
+            <h1>🔍 Busca Semântica Inteligente</h1>
+            <p class="subtitle">Sistema avançado de busca em documentos da Câmara Municipal de Sorocaba</p>
+        </div>
+
+        <div class="search-box glass">
+            <div class="search-controls">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Digite sua pesquisa..."
+                    onkeypress="if(event.key === 'Enter') search()"
+                >
+                <select id="categorySelect">
+                    <option value="Todos">Todas as Categorias</option>
+                </select>
+                <button onclick="search()">Buscar</button>
+            </div>
+        </div>
+
+        <div class="results glass" id="resultsContainer" style="display: none;">
+            <div id="resultsContent"></div>
+            <div class="pagination" id="pagination" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+        const pageSize = 10;
+
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/categories');
+                const data = await response.json();
+                
+                const select = document.getElementById('categorySelect');
+                select.innerHTML = data.categories
+                    .map(cat => `<option value="${cat}">${cat}</option>`)
+                    .join('');
+            } catch (error) {
+                console.error('Erro ao carregar categorias:', error);
+            }
+        }
+
+        async function search(page = 1) {
+            const query = document.getElementById('searchInput').value.trim();
+            const category = document.getElementById('categorySelect').value;
+            
+            if (!query) {
+                alert('Por favor, digite algo para pesquisar');
+                return;
+            }
+
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsContent = document.getElementById('resultsContent');
+            const pagination = document.getElementById('pagination');
+
+            resultsContainer.style.display = 'block';
+            resultsContent.innerHTML = '<div class="loading">🔄 Buscando e analisando documentos...</div>';
+            pagination.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query, category, page, pageSize })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    resultsContent.innerHTML = `<div class="error">${data.error}</div>`;
+                    return;
+                }
+
+                if (data.results.length === 0) {
+                    resultsContent.innerHTML = '<div class="no-results">😕 Nenhum resultado encontrado. Tente termos mais genéricos.</div>';
+                    return;
+                }
+
+                currentPage = data.page;
+                totalPages = data.totalPages;
+
+                resultsContent.innerHTML = data.results
+                    .map((result, index) => {
+                        const chunks = result.chunks.map(chunk => 
+                            `<div class="text-chunk">
+                                ${chunk.text}
+                                <span class="similarity-badge">${(chunk.similarity * 100).toFixed(1)}% relevante</span>
+                            </div>`
+                        ).join('');
+
+                        return `
+                            <div class="result-item" style="animation-delay: ${index * 0.1}s">
+                                <div class="result-row">
+                                    <div class="result-file">
+                                        <div class="result-file-name">${result.fileName}</div>
+                                        <a href="${result.fileUrl}" target="_blank" class="result-file-link">
+                                            📄 Abrir Documento
+                                        </a>
+                                        <span class="result-category">${result.category}</span>
+                                    </div>
+                                    <div class="result-texts">
+                                        ${chunks}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    })
+                    .join('');
+
+                if (totalPages > 1) {
+                    renderPagination(data);
+                }
+            } catch (error) {
+                console.error('Erro na busca:', error);
+                resultsContent.innerHTML = '<div class="error">Erro ao realizar busca. Tente novamente.</div>';
+            }
+        }
+
+        function renderPagination(data) {
+            const pagination = document.getElementById('pagination');
+            pagination.style.display = 'flex';
+            
+            let html = '';
+            
+            if (currentPage > 1) {
+                html += '<button onclick="search(' + (currentPage - 1) + ')">← Anterior</button>';
+            }
+            
+            html += `<span class="page-info">Página ${currentPage} de ${totalPages} (${data.total} resultados)</span>`;
+            
+            if (currentPage < totalPages) {
+                html += '<button onclick="search(' + (currentPage + 1) + ')">Próxima →</button>';
+            }
+            
+            pagination.innerHTML = html;
+        }
+
+        loadCategories();
+    </script>
+</body>
+</html>

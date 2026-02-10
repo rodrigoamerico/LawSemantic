@@ -1,0 +1,95 @@
+🔍 Testando busca por: "Doing Business"
+
+📊 Base: 11163 documentos
+
+Criando embedding...
+✓ Embedding criado (1536 dims)
+
+Calculando similaridades...
+
+📋 Top 20 resultados:
+
+✅ 1. Aut.PL268.doc
+   Similaridade: 37.28%
+   Categoria: PROJETOS DE LEI
+
+✅ 2. PELOM002_22.docx
+   Similaridade: 37.26%
+   Categoria: PROJETOS DE ELOM
+
+✅ 3. PELOM013_21.docx
+   Similaridade: 35.69%
+   Categoria: PROJETOS DE ELOM
+
+✅ 4. PELOM001_22.docx
+   Similaridade: 34.34%
+   Categoria: PROJETOS DE ELOM
+
+✅ 5. PL010_21.docx
+   Similaridade: 33.58%
+   Categoria: PROJETOS DE LEI
+
+✅ 6. PELOM003_22.docx
+   Similaridade: 33.55%
+   Categoria: PROJETOS DE ELOM
+
+✅ 7. PL260_96.DOC
+   Similaridade: 33.45%
+   Categoria: PROJETOS DE LEI
+
+✅ 8. Autó495.doc
+   Similaridade: 33.33%
+   Categoria: PROJETOS DE LEI
+
+✅ 9. PL310_95.DOC
+   Similaridade: 32.96%
+   Categoria: PROJETOS DE LEI
+
+✅ 10. PL001-25.doc
+   Similaridade: 32.93%
+   Categoria: PROJETOS DE LEI
+
+✅ 11. AUT 233-2023 - PL 341-2023.docx
+   Similaridade: 32.76%
+   Categoria: PROJETOS DE LEI
+
+✅ 12. PDL061_10.doc
+   Similaridade: 32.45%
+   Categoria: PROJETOS DE DECRETO
+
+✅ 13. PL011_21.docx
+   Similaridade: 32.38%
+   Categoria: PROJETOS DE LEI
+
+✅ 14. PL023_23.docx
+   Similaridade: 32.33%
+   Categoria: PROJETOS DE LEI
+
+✅ 15. PL033_08.doc
+   Similaridade: 31.89%
+   Categoria: PROJETOS DE LEI
+
+✅ 16. PDL004_09.doc
+   Similaridade: 31.83%
+   Categoria: PROJETOS DE DECRETO
+
+✅ 17. PR003_21.docx
+   Similaridade: 31.82%
+   Categoria: PROJETOS DE RESOLUÇÃO
+
+✅ 18. PL013_21.docx
+   Similaridade: 31.79%
+   Categoria: PROJETOS DE LEI
+
+✅ 19. PL022_21.docx
+   Similaridade: 31.76%
+   Categoria: PROJETOS DE LEI
+
+✅ 20. PL033_08 Subst.doc
+   Similaridade: 31.72%
+   Categoria: PROJETOS DE LEI
+
+📊 Resumo:
+   Acima de 30%: 20
+   Acima de 20%: 20
+   Acima de 10%: 20
